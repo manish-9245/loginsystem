@@ -1,0 +1,31 @@
+{
+    "version": 2,
+    "builds": [
+        {
+            "src": "server.js",
+            "use": "@vercel/node"
+        },
+        {
+            "src": "ui/**",
+            "use": "@vercel/static"
+        }
+    ],
+    "routes": [
+        {
+            "src": "/api/(.*)",
+            "dest": "/server.js"
+        },
+        {
+            "src": "/api-docs(.*)",
+            "dest": "/server.js"
+        },
+        {
+            "src": "/",
+            "dest": "/ui/index.html"
+        },
+        {
+            "src": "/(.*)",
+            "dest": "/ui/$1"
+        }
+    ]
+}
