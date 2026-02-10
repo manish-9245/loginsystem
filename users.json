@@ -1,0 +1,32 @@
+[
+  {
+    "id": "1770747171344",
+    "email": "user@test.com",
+    "password": "$2b$10$IqltwhKXnezy6sdV/EO0x.8GX8Q/ntb79WE5CAj96k5RRNDjNGWc6",
+    "role": "user"
+  },
+  {
+    "id": "1770747180626",
+    "email": "admin@test.com",
+    "password": "$2b$10$//srLnybBG2h4GjbxE32JOE6FQgpeb1PUfPipYCCdBN.oGcTkWkZ.",
+    "role": "admin"
+  },
+  {
+    "id": "1770747252049",
+    "email": "manish@gmail.com",
+    "password": "$2b$10$KVtNBL70DrDCgbOTHf2p/.ks44qJrNyTJOYWIqzjTFgUx/W0FBxBe",
+    "role": "user"
+  },
+  {
+    "id": "1770747307781",
+    "email": "meenu@gmail.com",
+    "password": "$2b$10$jnYiK822MiZKMMX6IGP2LOJ4zfpYGOuhfAFcCu3W1zZV42lKgysi2",
+    "role": "admin"
+  },
+  {
+    "id": "1770747378246",
+    "email": "tannu@gmail.com",
+    "password": "$2b$10$gNRHir5gMClYjYDXHKYkG.3HrmfU6sqXAcmD1VUEfXu.6gbuYOHvK",
+    "role": "user"
+  }
+]

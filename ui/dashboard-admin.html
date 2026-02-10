@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard</title>
+    <link href="./output.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="bg-gray-900 text-white min-h-screen font-sans">
+    
+    <!-- Navbar -->
+    <nav class="bg-gray-900/80 backdrop-blur-lg border-b border-white/10 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center space-x-3">
+                    <div class="w-8 h-8 rounded-lg bg-gradient-to-tr from-red-500 to-orange-500 flex items-center justify-center font-bold text-white shadow-lg shadow-red-500/20">A</div>
+                    <span class="font-semibold text-lg tracking-tight">Admin Console</span>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <span class="px-2 py-1 bg-red-500/10 border border-red-500/20 text-red-400 text-xs rounded-full font-medium uppercase tracking-wider">Super Admin</span>
+                    <button id="logoutBtn" class="bg-white/10 hover:bg-white/20 text-white px-4 py-2 rounded-lg text-sm transition-colors border border-white/5">
+                        Sign Out
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Content -->
+    <main class="max-w-7xl mx-auto py-10 px-4 sm:px-6 lg:px-8">
+        
+        <div class="mb-10 flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div>
+                <h1 class="text-3xl font-bold text-white mb-2">User Management</h1>
+                <p class="text-gray-400">Manage access and view registered users in the system.</p>
+            </div>
+            <button onclick="fetchUsers()" class="btn-primary w-auto flex items-center space-x-2">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                <span>Refresh List</span>
+            </button>
+        </div>
+
+        <div class="glass-panel overflow-hidden p-0 border border-white/10 bg-gray-800/40 rounded-xl shadow-2xl">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-white/5 border-b border-white/10 text-gray-400 text-sm uppercase tracking-wider">
+                            <th class="p-6 font-semibold">User ID</th>
+                            <th class="p-6 font-semibold">Email</th>
+                            <th class="p-6 font-semibold">Role</th>
+                            <th class="p-6 font-semibold">Status</th>
+                            <th class="p-6 font-semibold text-right">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="usersTableBody" class="divide-y divide-white/5 text-sm">
+                        <tr>
+                            <td colspan="5" class="p-8 text-center text-gray-500 italic">Loading users...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        // Auth Check
+        const token = localStorage.getItem('token');
+        const role = localStorage.getItem('role');
+
+        if (!token) {
+            window.location.href = 'index.html';
+        } else if (role !== 'admin') {
+            window.location.href = 'dashboard-user.html'; // Redirect to user dashboard if not admin
+        }
+
+        document.getElementById('logoutBtn').addEventListener('click', () => {
+            localStorage.clear();
+            window.location.href = 'index.html';
+        });
+
+        // Fetch Users
+        async function fetchUsers() {
+            try {
+                const response = await fetch('/api/users', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+
+                if (response.ok) {
+                    const users = await response.json();
+                    renderUsers(users);
+                } else {
+                    if (response.status === 401 || response.status === 403) {
+                        alert('Session expired or unauthorized');
+                        localStorage.clear();
+                        window.location.href = 'index.html';
+                    }
+                }
+            } catch (err) {
+                console.error('Failed to fetch', err);
+            }
+        }
+
+        function renderUsers(users) {
+            const tbody = document.getElementById('usersTableBody');
+            tbody.innerHTML = '';
+
+            users.forEach(user => {
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-white/5 transition-colors group';
+                
+                const roleColor = user.role === 'admin' 
+                    ? 'bg-red-500/20 text-red-300 border-red-500/30' 
+                    : 'bg-blue-500/20 text-blue-300 border-blue-500/30';
+
+                tr.innerHTML = `
+                    <td class="p-6 font-mono text-gray-500 text-xs">${user.id}</td>
+                    <td class="p-6 text-white font-medium flex items-center space-x-3">
+                        <div class="h-8 w-8 rounded-full bg-gradient-to-br from-gray-700 to-gray-600 flex items-center justify-center text-xs font-bold">${user.email.charAt(0).toUpperCase()}</div>
+                        <span>${user.email}</span>
+                    </td>
+                    <td class="p-6">
+                        <span class="px-3 py-1 rounded-full text-xs font-medium border ${roleColor}">
+                            ${user.role.toUpperCase()}
+                        </span>
+                    </td>
+                    <td class="p-6">
+                        <span class="flex items-center text-emerald-400 text-xs font-medium">
+                            <span class="w-2 h-2 rounded-full bg-emerald-500 mr-2 animate-pulse"></span>
+                            Active
+                        </span>
+                    </td>
+                    <td class="p-6 text-right">
+                        <button class="text-gray-500 hover:text-white transition-colors p-2 hover:bg-white/10 rounded-lg">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z"></path></svg>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // Initial fetch
+        fetchUsers();
+    </script>
+</body>
+</html>
